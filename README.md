@@ -1,5 +1,8 @@
 # lanwake
 
+[![Tests](https://github.com/peaceezen0519/lanwake-java/actions/workflows/ci.yml/badge.svg)](https://github.com/peaceezen0519/lanwake-java/actions/workflows/ci.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+
 Wakes up computers on your network from the command line, with Wake-on-LAN.
 
 ```
