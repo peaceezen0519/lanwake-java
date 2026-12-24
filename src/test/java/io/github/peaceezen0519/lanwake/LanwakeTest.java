@@ -144,8 +144,22 @@ class LanwakeTest {
     void doesNotReplaceAWriteProtectedFile() throws IOException {
         run("add", "nas", MAC);
         Files.setPosixFilePermissions(file, PosixFilePermissions.fromString("r--r--r--"));
-        assertEquals(1, run("add", "tv", OTHER_MAC).exitCode());
+        assertEquals(
+                new Result(1, "", "lanwake: cannot write " + file + ": permission denied\n"),
+                run("add", "tv", OTHER_MAC));
         assertEquals(List.of("nas " + MAC), Files.readAllLines(file));
+    }
+
+    @Test
+    void saysWhyTheFileCannotBeRead() throws IOException {
+        String problem = "lanwake: cannot read " + file + ": ";
+        Files.createDirectories(file);
+        assertEquals(new Result(1, "", problem + "Is a directory\n"), run("list"));
+        Files.delete(file);
+        Files.write(file, new byte[] {'#', (byte) 0xfc, '\n'});
+        assertEquals(new Result(1, "", problem + "it is not UTF-8 text\n"), run("list"));
+        Files.setPosixFilePermissions(file, PosixFilePermissions.fromString("---------"));
+        assertEquals(new Result(1, "", problem + "permission denied\n"), run("list"));
     }
 
     @Test
