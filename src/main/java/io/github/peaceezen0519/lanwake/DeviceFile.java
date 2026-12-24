@@ -1,9 +1,11 @@
 package io.github.peaceezen0519.lanwake;
 
 import java.io.IOException;
+import java.nio.file.AccessDeniedException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -86,11 +88,27 @@ final class DeviceFile {
         }
     }
 
+    /** Replaces the file only when the new one is complete, so that a failure cannot empty it. */
     private void write(List<String> lines) throws IOException {
-        Path folder = path.toAbsolutePath().getParent();
-        if (folder != null && !Files.isDirectory(folder)) {
+        boolean exists = Files.exists(path);
+        // The file can be a link to one that is kept somewhere else
+        Path target = exists ? path.toRealPath() : path.toAbsolutePath();
+        if (exists && !Files.isWritable(target)) {
+            throw new AccessDeniedException(target.toString());
+        }
+        Path folder = target.getParent();
+        if (!Files.isDirectory(folder)) {
             Files.createDirectories(folder);
         }
-        Files.write(path, lines);
+        Path complete = Files.createTempFile(folder, "devices", ".tmp");
+        try {
+            Files.write(complete, lines);
+            if (exists && Files.getFileStore(target).supportsFileAttributeView("posix")) {
+                Files.setPosixFilePermissions(complete, Files.getPosixFilePermissions(target));
+            }
+            Files.move(complete, target, StandardCopyOption.ATOMIC_MOVE);
+        } finally {
+            Files.deleteIfExists(complete);
+        }
     }
 }

@@ -17,6 +17,7 @@ import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
@@ -111,6 +112,40 @@ class LanwakeTest {
         run("add", "tv", MAC);
         assertEquals(
                 List.of("# Home", "", "pc " + OTHER_MAC, "tv " + MAC), Files.readAllLines(file));
+    }
+
+    @Test
+    void neverEmptiesTheOldFile() throws IOException {
+        run("add", "nas", MAC);
+        // A second name for the old file. It would change too if the file were written in place
+        Path old = Files.createLink(dir.resolve("old"), file);
+        run("add", "tv", OTHER_MAC);
+        assertEquals(List.of("nas " + MAC), Files.readAllLines(old));
+        assertEquals(List.of("nas " + MAC, "tv " + OTHER_MAC), Files.readAllLines(file));
+        try (Stream<Path> files = Files.list(file.getParent())) {
+            assertEquals(List.of(file), files.toList());
+        }
+    }
+
+    @Test
+    void keepsLinksAndPermissions() throws IOException {
+        Path real = Files.writeString(dir.resolve("real"), "nas " + MAC + "\n");
+        Files.setPosixFilePermissions(real, PosixFilePermissions.fromString("rw-r-----"));
+        Files.createDirectories(file.getParent());
+        Files.createSymbolicLink(file, real);
+        run("add", "tv", OTHER_MAC);
+        assertTrue(Files.isSymbolicLink(file));
+        assertEquals(2, Files.readAllLines(real).size());
+        assertEquals(
+                "rw-r-----", PosixFilePermissions.toString(Files.getPosixFilePermissions(real)));
+    }
+
+    @Test
+    void doesNotReplaceAWriteProtectedFile() throws IOException {
+        run("add", "nas", MAC);
+        Files.setPosixFilePermissions(file, PosixFilePermissions.fromString("r--r--r--"));
+        assertEquals(1, run("add", "tv", OTHER_MAC).exitCode());
+        assertEquals(List.of("nas " + MAC), Files.readAllLines(file));
     }
 
     @Test
