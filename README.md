@@ -1,6 +1,7 @@
 # lanwake
 
 [![Tests](https://github.com/peaceezen0519/lanwake-java/actions/workflows/ci.yml/badge.svg)](https://github.com/peaceezen0519/lanwake-java/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/peaceezen0519/lanwake-java)](https://github.com/peaceezen0519/lanwake-java/releases/latest)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 Wakes up computers on your network from the command line, with Wake-on-LAN.
@@ -17,7 +18,17 @@ nas.local:22 is up
 Inspired by [wol](https://github.com/Trugamr/wol) by Trugamr, a tool in Go that also has a
 web interface. lanwake is written from scratch in Java.
 
-## Build
+## Download
+
+Get [lanwake.jar](https://github.com/peaceezen0519/lanwake-java/releases/latest/download/lanwake.jar)
+from the latest release. It needs Java 21 or later, and nothing else. To type `lanwake` as
+above, add an alias to your shell:
+
+```
+alias lanwake='java -jar /path/to/lanwake.jar'
+```
+
+## Build it yourself
 
 Needs a JDK, version 21 or later. Maven is downloaded by the wrapper.
 
@@ -25,12 +36,7 @@ Needs a JDK, version 21 or later. Maven is downloaded by the wrapper.
 ./mvnw package
 ```
 
-This runs the tests and makes `target/lanwake.jar`, which runs on its own. To type
-`lanwake` as above, add an alias to your shell:
-
-```
-alias lanwake='java -jar /path/to/lanwake.jar'
-```
+This runs the tests and makes `target/lanwake.jar`, which runs on its own.
 
 ## Use
 
