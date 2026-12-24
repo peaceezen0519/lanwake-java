@@ -151,6 +151,16 @@ class LanwakeTest {
     }
 
     @Test
+    void ignoresAByteOrderMark() throws IOException {
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, "\uFEFFnas " + MAC + "\n");
+        assertEquals(new Result(0, "nas  " + MAC + "\n", ""), run("list"));
+        assertEquals(0, run("remove", "nas").exitCode());
+        Files.writeString(file, "");
+        assertEquals(0, run("list").exitCode());
+    }
+
+    @Test
     void saysWhyTheFileCannotBeRead() throws IOException {
         String problem = "lanwake: cannot read " + file + ": ";
         Files.createDirectories(file);
