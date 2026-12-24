@@ -12,17 +12,8 @@ record Device(String name, MacAddress mac) {
             throw new IllegalArgumentException(
                     "'" + name + "' is not a usable name. Use letters, digits, '_', '.' and '-'");
         }
-        if (isMacAddress(name)) {
+        if (MacAddress.isValid(name)) {
             throw new IllegalArgumentException("'" + name + "' is a MAC address, not a name");
-        }
-    }
-
-    private static boolean isMacAddress(String text) {
-        try {
-            MacAddress.parse(text);
-            return true;
-        } catch (IllegalArgumentException e) {
-            return false;
         }
     }
 }

@@ -209,6 +209,17 @@ class LanwakeTest {
     }
 
     @Test
+    void anAddressWorksEvenIfTheFileIsWrong() throws IOException {
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, "pc\n");
+        try (DatagramSocket socket = receiver()) {
+            assertEquals(0, run(wake(socket, MAC)).exitCode());
+            assertArrayEquals(MacAddress.parse(MAC).magicPacket(), receive(socket));
+            assertTrue(run(wake(socket, "pc")).err().contains("line 1: expected a name"));
+        }
+    }
+
+    @Test
     void sendsNothingIfAnyNameIsWrong() throws IOException {
         try (DatagramSocket socket = receiver()) {
             Result result = run(wake(socket, MAC, "nsa"));
