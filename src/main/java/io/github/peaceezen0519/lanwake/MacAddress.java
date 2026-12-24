@@ -34,6 +34,15 @@ record MacAddress(String text) {
         return new MacAddress(HexFormat.ofDelimiter(":").formatHex(bytes));
     }
 
+    static boolean isValid(String text) {
+        try {
+            parse(text);
+            return true;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
     byte[] bytes() {
         return HexFormat.ofDelimiter(":").parseHex(text);
     }

@@ -143,18 +143,21 @@ final class Lanwake implements Runnable {
         List<MacAddress> addresses = new ArrayList<>();
         DeviceFile saved = new DeviceFile(file);
         for (String name : names) {
-            var device = saved.find(name);
-            if (device.isPresent()) {
-                addresses.add(device.get().mac());
+            // An address first, so that it works without a readable file. No device is called that
+            if (MacAddress.isValid(name)) {
+                addresses.add(MacAddress.parse(name));
                 continue;
             }
-            try {
-                addresses.add(MacAddress.parse(name));
-            } catch (IllegalArgumentException e) {
-                throw new IOException(
-                        "'" + name + "' is neither a saved device nor a MAC address. See 'lanwake"
-                                + " list'");
-            }
+            Device device =
+                    saved.find(name)
+                            .orElseThrow(
+                                    () ->
+                                            new IOException(
+                                                    "'"
+                                                            + name
+                                                            + "' is neither a saved device nor a MAC"
+                                                            + " address. See 'lanwake list'"));
+            addresses.add(device.mac());
         }
 
         Set<InetAddress> targets =
