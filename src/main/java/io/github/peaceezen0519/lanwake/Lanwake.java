@@ -66,6 +66,17 @@ final class Lanwake implements Runnable {
     }
 
     static int run(String[] args, Path defaultFile, PrintStream out, PrintStream err) {
+        int exitCode = execute(args, defaultFile, out, err);
+        // PrintStream does not throw exceptions, it only remembers that there was an error
+        if (out.checkError()) {
+            err.println("lanwake: cannot write to standard output");
+            return FAILED;
+        }
+        return exitCode;
+    }
+
+    private static int execute(
+            String[] args, Path defaultFile, PrintStream out, PrintStream err) {
         return new CommandLine(new Lanwake(defaultFile, out, err))
                 .setOut(new PrintWriter(out, true))
                 .setErr(new PrintWriter(err, true))

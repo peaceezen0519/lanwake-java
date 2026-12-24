@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.io.PrintStream;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
@@ -253,6 +254,29 @@ class LanwakeTest {
             assertEquals(1, result.exitCode());
             assertEquals("lanwake: " + host + " did not answer within 1 seconds\n", result.err());
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"list", "--help"})
+    void reportsAFailureToWriteOutput(String command) {
+        var full =
+                new OutputStream() {
+                    @Override
+                    public void write(int b) throws IOException {
+                        throw new IOException("No space left on device");
+                    }
+                };
+        var err = new ByteArrayOutputStream();
+        int exitCode =
+                Lanwake.run(
+                        new String[] {command},
+                        file,
+                        new PrintStream(full, false, StandardCharsets.UTF_8),
+                        new PrintStream(err, true, StandardCharsets.UTF_8));
+        assertEquals(1, exitCode);
+        assertEquals(
+                "lanwake: cannot write to standard output",
+                err.toString(StandardCharsets.UTF_8).strip());
     }
 
     @Test
