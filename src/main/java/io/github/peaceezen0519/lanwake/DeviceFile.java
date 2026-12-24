@@ -17,6 +17,9 @@ import java.util.Optional;
  * lines that start with # are kept, so the file can also be edited by hand.
  */
 final class DeviceFile {
+    /** Invisible. Some Windows editors put it at the start of a file. */
+    private static final String BYTE_ORDER_MARK = "\uFEFF";
+
     private final Path path;
 
     DeviceFile(Path path) {
@@ -84,7 +87,11 @@ final class DeviceFile {
 
     private List<String> lines() throws IOException {
         try {
-            return Files.readAllLines(path);
+            List<String> lines = Files.readAllLines(path);
+            if (!lines.isEmpty() && lines.getFirst().startsWith(BYTE_ORDER_MARK)) {
+                lines.set(0, lines.getFirst().substring(1));
+            }
+            return lines;
         } catch (NoSuchFileException e) {
             return List.of();
         } catch (CharacterCodingException e) {
