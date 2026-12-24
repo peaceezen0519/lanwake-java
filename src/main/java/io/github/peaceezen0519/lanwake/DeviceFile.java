@@ -1,7 +1,9 @@
 package io.github.peaceezen0519.lanwake;
 
 import java.io.IOException;
+import java.nio.charset.CharacterCodingException;
 import java.nio.file.AccessDeniedException;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
@@ -85,11 +87,33 @@ final class DeviceFile {
             return Files.readAllLines(path);
         } catch (NoSuchFileException e) {
             return List.of();
+        } catch (CharacterCodingException e) {
+            throw new IOException("cannot read " + path + ": it is not UTF-8 text", e);
+        } catch (IOException e) {
+            throw new IOException("cannot read " + path + ": " + reason(e), e);
         }
     }
 
-    /** Replaces the file only when the new one is complete, so that a failure cannot empty it. */
     private void write(List<String> lines) throws IOException {
+        try {
+            replace(lines);
+        } catch (IOException e) {
+            throw new IOException("cannot write " + path + ": " + reason(e), e);
+        }
+    }
+
+    /** Java gives only the path as the message of some exceptions. */
+    private static String reason(IOException e) {
+        if (e instanceof AccessDeniedException) {
+            return "permission denied";
+        }
+        return e instanceof FileSystemException f && f.getReason() != null
+                ? f.getReason()
+                : e.getMessage();
+    }
+
+    /** Replaces the file only when the new one is complete, so that a failure cannot empty it. */
+    private void replace(List<String> lines) throws IOException {
         boolean exists = Files.exists(path);
         // The file can be a link to one that is kept somewhere else
         Path target = exists ? path.toRealPath() : path.toAbsolutePath();
